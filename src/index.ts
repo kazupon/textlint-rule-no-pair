@@ -23,13 +23,43 @@ import { createPairMarker } from './PairMaker'
 import type { TextlintRuleModule } from '@textlint/types'
 import type { Pair } from './pairs'
 
-export interface Options {
+const builtInOptions = {
+  disallowParenthesis: Parenthesis,
+  disallowSquareBrackets: SquareBrackets,
+  disallowCurlyBrackets: CurlyBrackets,
+  disallowFullWidthParenthesis: FullWidthParenthesis,
+  disallowFullWidthSquareBrackets: FullWidthSquareBrackets,
+  disallowFullWidthCurlyBrackets: FullWidthCurlyBrackets,
+  disallowCornerBrackets: CornerBrackets,
+  disallowWhiteCornerBrackets: WhiteCornerBrackets,
+  disallowLessAndGreaterThanAngleBrackets: LessGreeterThanAngleBrackets,
+  disallowLenticularBrackets: LenticularBrackets,
+  disallowWhiteLenticularBrackets: WhiteLenticularBrackets,
+  disallowWhiteSquareBrackets: WhiteSquareBrackets
+}
+
+type BuiltInOption = keyof typeof builtInOptions
+
+export interface Options extends Partial<Record<BuiltInOption, boolean>> {
   disallowPairs?: Pair[]
+}
+
+function getDisallowedPairs(options: Options): Pair[] {
+  const selected = [...(options.disallowPairs || [])]
+  for (const key of Object.keys(builtInOptions) as BuiltInOption[]) {
+    if (options[key] !== true) continue
+    const pair = builtInOptions[key]
+    // Keep an explicit pair's name when it uses the same delimiters.
+    if (!selected.some(p => p.start === pair.start && p.end === pair.end)) {
+      selected.push(pair)
+    }
+  }
+  return selected
 }
 
 const report: TextlintRuleModule<Options> = (context, options = {}) => {
   const { Syntax, RuleError, report } = context
-  const disallowPairs = options.disallowPairs || []
+  const disallowPairs = getDisallowedPairs(options)
   const ignoreNodeManager = new IgnoreNodeManager()
   return {
     [Syntax.Paragraph](node) {
