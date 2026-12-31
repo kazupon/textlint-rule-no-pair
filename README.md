@@ -38,15 +38,26 @@ npm install textlint-rule-no-pair
 
 ### Configure `.textlintrc`
 
-It’s recommended that this rule is used in `.textlintrc.js`.
+All pairs are allowed by default. Set a [built-in option](#-support-built-in-pairs) to `true` to disallow that pair. This `.textlintrc.json` flags `（...）` and `【...】`.
 
-**This rule allows all pair by default**. So you need to put to `disallowPairs` option which pairs you do not allow.
+```json
+{
+  "rules": {
+    "no-pair": {
+      "disallowFullWidthParenthesis": true,
+      "disallowLenticularBrackets": true
+    }
+  }
+}
+```
 
-Below is an example of using full-width parenthesis and lenticular brackets:
+The same options work in YAML and JavaScript. You can combine them with `disallowPairs`. An explicit pair keeps its name when its opening and closing characters match a built-in pair.
+
+In `.textlintrc.js` you can also use the pair objects directly.
 
 ```js
 const { FullWidthParenthesis, LenticularBrackets } =
-  require('textlint-rule-no-pair').pairs
+  require('textlint-rule-no-pair').default.pairs
 
 module.exports = {
   rules: {
@@ -67,7 +78,7 @@ You must define the pair scheme, which is an object with following the propertie
 - `start`: the opening pair character
 - `end`: the closing pair character
 
-these interface is defined in [here](https://github.com/kazupon/textlint-rule-no-pair/blob/c43a27eca5809f485272ce2d5e16a3de88e09d1a/src/brackets.ts#L8-L21)
+See the [`Pair` interface](./src/pairs.ts).
 
 ```js
 module.exports = {
@@ -87,25 +98,25 @@ module.exports = {
 
 ## 🔨 Support Built-in Pairs
 
-- Parenthesis: `(` and `)`
-- Square Brackets: `[` and `]`
-- Curly Brackets: `{` and `}`
-- Full-Width Parenthesis: `（` and `）`
-- Full-Width Square Brackets: `［` and `］`
-- Full-Width Curly Brackets: `｛` and `｝`
-- Corner Brackets: `「` and `」`
-- White Corner Brackets: `『` and `』`
-- Less-Than and Greater-Than Angle Brackets: `<` and `>`
-- Lenticular Brackets: `【` and `】`
-- White Lenticular Brackets: `〖` and `〗`
-- White Square Brackets: `〚` and `〛`
-
-These built-in pairs is defined in [here](https://github.com/kazupon/textlint-rule-no-pair/blob/main/src/brackets.ts#L27-L145)
+| Option                                    | Opening | Closing |
+| ----------------------------------------- | ------- | ------- |
+| `disallowParenthesis`                     | `(`     | `)`     |
+| `disallowSquareBrackets`                  | `[`     | `]`     |
+| `disallowCurlyBrackets`                   | `{`     | `}`     |
+| `disallowFullWidthParenthesis`            | `（`    | `）`    |
+| `disallowFullWidthSquareBrackets`         | `［`    | `］`    |
+| `disallowFullWidthCurlyBrackets`          | `｛`    | `｝`    |
+| `disallowCornerBrackets`                  | `「`    | `」`    |
+| `disallowWhiteCornerBrackets`             | `『`    | `』`    |
+| `disallowLessAndGreaterThanAngleBrackets` | `<`     | `>`     |
+| `disallowLenticularBrackets`              | `【`    | `】`    |
+| `disallowWhiteLenticularBrackets`         | `〖`    | `〗`    |
+| `disallowWhiteSquareBrackets`             | `〚`    | `〛`    |
 
 If you would like to use these built-in pairs and custom pairs, you can use spread syntax (`...`) as follows:
 
 ```js
-const { defaultPairs } = require('textlint-rule-no-pair')
+const { defaultPairs } = require('textlint-rule-no-pair').default
 
 module.exports = {
   rules: {

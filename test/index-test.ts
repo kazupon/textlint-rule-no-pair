@@ -9,8 +9,27 @@ import {
 
 const tester = new TextLintTester()
 
+const builtInCases = {
+  disallowParenthesis: '( text )',
+  disallowSquareBrackets: '[ text ]',
+  disallowCurlyBrackets: '{ text }',
+  disallowFullWidthParenthesis: '（ text ）',
+  disallowFullWidthSquareBrackets: '［ text ］',
+  disallowFullWidthCurlyBrackets: '｛ text ｝',
+  disallowCornerBrackets: '「 text 」',
+  disallowWhiteCornerBrackets: '『 text 』',
+  disallowLessAndGreaterThanAngleBrackets: '< text >',
+  disallowLenticularBrackets: '【 text 】',
+  disallowWhiteLenticularBrackets: '〖 text 〗',
+  disallowWhiteSquareBrackets: '〚 text 〛'
+}
+
 tester.run('no-pair', rule, {
   valid: [
+    {
+      text: '(allowed) and 【allowed】',
+      options: { disallowParenthesis: false, disallowSquareBrackets: true }
+    },
     `{"{ABC}"}`,
     'test {"{ABC`{"{ABC}"}`}"} ok.',
     'これは(秘密)です。',
@@ -28,6 +47,25 @@ tester.run('no-pair', rule, {
 `
   ],
   invalid: [
+    ...Object.entries(builtInCases).map(([option, text]) => ({
+      text,
+      options: { [option]: true },
+      errors: [{ index: 1 }]
+    })),
+    {
+      text: '(x)（y）【z】',
+      options: {
+        disallowPairs: [{ name: 'Grouping', start: '(', end: ')' }],
+        disallowParenthesis: true,
+        disallowFullWidthParenthesis: true,
+        disallowLenticularBrackets: true
+      },
+      errors: [
+        { index: 1, message: "Disallow Grouping '(' and ')'." },
+        { index: 4, message: "Disallow Full-Width Parenthesis '（' and '）'." },
+        { index: 7, message: "Disallow Lenticular Brackets '【' and '】'." }
+      ]
+    },
     {
       text: '【重要】これは（秘密）です。',
       options: {
